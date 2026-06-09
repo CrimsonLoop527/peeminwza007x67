@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate VIP Premium Biography</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #030303;
+            --premium-gold: #f3cf7a;
+            --dark-gold: #b8860b;
+            --premium-gold-glow: rgba(243, 207, 122, 0.5);
+            --glass-bg: rgba(10, 10, 10, 0.75);
+            --glass-border: linear-gradient(135deg, rgba(243, 207, 122, 0.3), rgba(243, 207, 122, 0.05));
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Kanit', sans-serif;
+        }
+
+        body {
+            background: #050505;
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Luxury Background Aura */
+        .bg-aura {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            background: 
+                radial-gradient(circle at 50% 20%, rgba(139, 0, 0, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 50% 80%, rgba(212, 175, 55, 0.08) 0%, transparent 60%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Canvas สำหรับหิมะสีทอง */
+        #snow-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Main Container UI */
+        .bio-container {
+            position: relative;
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(243, 207, 122, 0.15);
+            padding: 50px 35px 40px;
+            border-radius: 30px;
+            width: 100%;
+            max-width: 460px;
+            text-align: center;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.8), 
+                        0 0 50px rgba(243, 207, 122, 0.06),
+                        inset 0 0 20px rgba(255, 255, 255, 0.02);
+            z-index: 2;
+            transform: translateY(40px);
+            opacity: 0;
+            animation: fadeInContainer 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation-delay: 0.2s;
+        }
+
+        /* VIP Crown Drop & Float (ห้ามลบเด็ดขาด) */
+        .crown-master {
+            position: absolute;
+            top: -55px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 3.8rem;
+            background: linear-gradient(135deg, #fff 10%, var(--premium-gold) 60%, #b8860b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 4px 15px rgba(243, 207, 122, 0.5));
+            opacity: 0;
+            z-index: 10;
+            animation: crownDrop 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards,
+                      crownFloat 3.5s ease-in-out infinite alternate;
+            animation-delay: 0.6s;
+        }
+
+        /* Avatar Section */
+        .avatar-wrapper {
+            position: relative;
+            width: 135px;
+            height: 135px;
+            margin: 0 auto 25px;
+        }
+
+        .avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--premium-gold);
+            padding: 6px;
+            background: linear-gradient(145deg, #111, #000);
+            box-shadow: 0 0 30px rgba(243, 207, 122, 0.25), inset 0 0 15px rgba(0,0,0,0.8);
+        }
+
+        .status-dot {
+            position: absolute;
+            bottom: 6px;
+            right: 6px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 4px solid #0a0a0a;
+            background-color: #747f8d; 
+            transition: all 0.5s ease;
+        }
+
+        .status-dot.online { background-color: #23a55a; box-shadow: 0 0 18px #23a55a; }
+        .status-dot.idle { background-color: #f0b232; box-shadow: 0 0 18px #f0b232; }
+        .status-dot.dnd { background-color: #f23f43; box-shadow: 0 0 18px #f23f43; }
+        .status-dot.offline { background-color: #80848e; }
+
+        /* Typography */
+        .username {
+            font-size: 2rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            margin-bottom: 6px;
+            background: linear-gradient(135deg, #ffffff 30%, var(--premium-gold) 75%, #b8860b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+        }
+
+        .tagline {
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            color: var(--premium-gold);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-bottom: 25px;
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(243, 207, 122, 0.3);
+        }
+
+        /* Lanyard Status box */
+        .custom-status {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(243, 207, 122, 0.1);
+            border-left: 4px solid var(--premium-gold);
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            color: #e0e0e0;
+            margin-bottom: 35px;
+            display: none;
+            text-align: left;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        /* Premium Server Buttons Zone */
+        .servers-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: rgba(255, 255, 255, 0.4);
+            margin-bottom: 18px;
+            text-align: left;
+            padding-left: 5px;
+            font-weight: 500;
+        }
+
+        .server-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(135deg, rgba(25, 22, 17, 0.7) 0%, rgba(15, 15, 15, 0.6) 100%);
+            border: 1px solid rgba(243, 207, 122, 0.08);
+            padding: 18px 22px;
+            margin-bottom: 18px;
+            border-radius: 18px;
+            text-decoration: none;
+            color: #fff;
+            transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* แสงวิ่งวิบวับเมื่อ hover (Shimmer) */
+        .server-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(243, 207, 122, 0.25), transparent);
+            transform: skewX(-25deg);
+            transition: 0.7s;
+        }
+
+        .server-btn:hover::before {
+            left: 150%;
+        }
+
+        .server-btn:hover {
+            transform: translateY(-5px) scale(1.02);
+            border-color: var(--premium-gold);
+            box-shadow: 0 12px 30px rgba(243, 207, 122, 0.18),
+                        inset 0 0 15px rgba(243, 207, 122, 0.05);
+            background: linear-gradient(135deg, rgba(40, 33, 20, 0.8) 0%, rgba(20, 20, 20, 0.8) 100%);
+        }
+
+        .server-info {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        /* ดีไซน์ไอคอนดิสคอร์ดหรูหราอลังการตามบรีฟ */
+        .dc-icon-wrapper {
+            background: linear-gradient(135deg, #151515 0%, #050505 100%);
+            border: 2px solid rgba(243, 207, 122, 0.3);
+            color: var(--premium-gold);
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.4rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+            transition: all 0.4s ease;
+        }
+
+        /* เอฟเฟกต์แปลงโฉมไอคอนดิสคอร์ดตอนเมาส์ชี้ */
+        .server-btn:hover .dc-icon-wrapper {
+            border-color: #ffffff;
+            color: #050505;
+            background: linear-gradient(135deg, #ffffff 0%, var(--premium-gold) 100%);
+            box-shadow: 0 0 20px var(--premium-gold-glow);
+            transform: rotate(360deg);
+        }
+
+        .server-name {
+            font-weight: 500;
+            font-size: 1.1rem;
+            letter-spacing: 0.8px;
+            transition: color 0.3s;
+        }
+
+        .server-btn:hover .server-name {
+            color: var(--premium-gold);
+        }
+
+        /* ป้าย OWNER แบบทองคำแท่ง */
+        .vip-badge {
+            font-family: 'Cinzel', serif;
+            font-size: 0.7rem;
+            background: linear-gradient(135deg, #ffe8a3 0%, #d4af37 40%, #8a6d1c 100%);
+            color: #050505;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+        }
+
+        /* Animations */
+        @keyframes fadeInContainer {
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes crownDrop {
+            0% {
+                top: -250px;
+                opacity: 0;
+                transform: translateX(-50%) scale(2.5);
+            }
+            70% {
+                top: -55px;
+                transform: translateX(-50%) scale(0.9);
+                opacity: 1;
+            }
+            100% {
+                top: -55px;
+                transform: translateX(-50%) scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes crownFloat {
+            0% { transform: translateX(-50%) translateY(0); filter: drop-shadow(0 4px 15px rgba(243, 207, 122, 0.4)); }
+            100% { transform: translateX(-50%) translateY(-8px); filter: drop-shadow(0 8px 25px rgba(243, 207, 122, 0.6)); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-aura"></div>
+    <canvas id="snow-canvas"></canvas>
+
+    <div class="bio-container">
+        <div class="crown-master">
+            <i class="fa-solid fa-crown"></i>
+        </div>
+
+        <div class="avatar-wrapper">
+            <img id="avatar" class="avatar" src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=500" alt="Avatar">
+            <div id="status" class="status-dot offline"></div>
+        </div>
+
+        <h1 id="username" class="username">Loading Empire...</h1>
+        <p class="tagline">✦ Sovereign Founder ✦</p>
+
+        <div id="custom-status" class="custom-status"></div>
+
+        <p class="servers-title">The Three Realms</p>
+        
+        <a href="https://discord.gg/6YrJQt7r4W" target="_blank" class="server-btn">
+            <div class="server-info">
+                <div class="dc-icon-wrapper">
+                    <i class="fa-brands fa-discord"></i>
+                </div>
+                <span class="server-name">CrimsonLoop</span>
+            </div>
+            <span class="vip-badge">OWNER</span>
+        </a>
+
+        <a href="https://discord.gg/MVtmTXW5SW" target="_blank" class="server-btn">
+            <div class="server-info">
+                <div class="dc-icon-wrapper">
+                    <i class="fa-brands fa-discord"></i>
+                </div>
+                <span class="server-name">Marshmallow Frames</span>
+            </div>
+            <span class="vip-badge">OWNER</span>
+        </a>
+
+        <a href="https://discord.gg/VYW3kGEMkZ" target="_blank" class="server-btn">
+            <div class="server-info">
+                <div class="dc-icon-wrapper">
+                    <i class="fa-brands fa-discord"></i>
+                </div>
+                <span class="server-name">Pixel Tavern</span>
+            </div>
+            <span class="vip-badge">OWNER</span>
+        </a>
+    </div>
+
+    <script>
+        // --- 1. ระบบหิมะสีทองและละอองเพชรโปรยปราย (Golden Snow & Particles) ---
+        const canvas = document.getElementById('snow-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        const numFlakes = 75; // จำนวนหิมะทองบนหน้าจอ
+        const flakes = [];
+
+        for (let i = 0; i < numFlakes; i++) {
+            flakes.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                r: Math.random() * 2.5 + 0.8, // ขนาดละออง
+                d: Math.random() * numFlakes, // ทิศทางลมความพริ้ว
+                speed: Math.random() * 1 + 0.4, // ความเร็วการตก
+                opacity: Math.random() * 0.6 + 0.2
+            });
+        }
+
+        function drawGoldSnow() {
+            ctx.clearRect(0, 0, width, height);
+            
+            for (let i = 0; i < numFlakes; i++) {
+                const f = flakes[i];
+                ctx.beginPath();
+                // ไล่เฉดสีทองให้ละอองหิมะมีความแวววาวระยิบระยับ
+                const gradient = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
+                gradient.addColorStop(0, `rgba(255, 240, 180, ${f.opacity})`);
+                gradient.addColorStop(0.8, `rgba(243, 207, 122, ${f.opacity * 0.8})`);
+                gradient.addColorStop(1, 'rgba(243, 207, 122, 0)');
+                
+                ctx.fillStyle = gradient;
+                ctx.arc(f.x, f.y, f.r * 2, 0, Math.PI * 2, true);
+                ctx.fill();
+            }
+            moveGoldSnow();
+        }
+
+        function moveGoldSnow() {
+            for (let i = 0; i < numFlakes; i++) {
+                const f = flakes[i];
+                f.y += f.speed;
+                f.x += Math.sin(f.d / 10) * 0.5;
+
+                // เมื่อหิมะตกเลยขอบจอ ให้ย้ายกลับไปตกจากด้านบนใหม่
+                if (f.y > height) {
+                    flakes[i] = {
+                        x: Math.random() * width,
+                        y: -10,
+                        r: f.r,
+                        d: f.d,
+                        speed: f.speed,
+                        opacity: f.opacity
+                    };
+                }
+            }
+        }
+
+        function animate() {
+            drawGoldSnow();
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+
+        // --- 2. ระบบดึงข้อมูลจาก Lanyard API (Real-time Discord Status) ---
+        const userId = "1485826509972439040";
+        
+        async function fetchDiscordStatus() {
+            try {
+                const response = await fetch(`https://api.lanyard.rest/v1/users/${userId}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const userData = data.data;
+                    
+                    // ตั้งชื่อ
+                    document.getElementById('username').innerText = userData.discord_user.global_name || userData.discord_user.username;
+                    
+                    // ตั้งรูปโปรไฟล์
+                    if(userData.discord_user.avatar) {
+                        const avatarUrl = `https://cdn.discordapp.com/avatars/${userId}/${userData.discord_user.avatar}.png?size=256`;
+                        document.getElementById('avatar').src = avatarUrl;
+                    }
+
+                    // ปรับสถานะ Online / Idle / DND / Offline
+                    const statusDot = document.getElementById('status');
+                    statusDot.className = 'status-dot';
+                    statusDot.classList.add(userData.discord_status);
+
+                    // อัปเดตกิจกรรม/สปอติฟาย
+                    const customStatusDiv = document.getElementById('custom-status');
+                    if (userData.listening_to_spotify && userData.spotify) {
+                        customStatusDiv.style.display = 'block';
+                        customStatusDiv.innerHTML = `<i class="fa-brands fa-spotify" style="color: #1DB954; margin-right: 8px; font-size: 1.1rem;"></i> กำลังฟัง <b>${userData.spotify.track}</b>`;
+                    } else if (userData.activities && userData.activities.length > 0) {
+                        const customAct = userData.activities.find(act => act.type === 4);
+                        if (customAct && customAct.state) {
+                            customStatusDiv.style.display = 'block';
+                            customStatusDiv.innerHTML = `<i class="fa-solid fa-crown" style="color: var(--premium-gold); margin-right: 8px;"></i> ${customAct.state}`;
+                        } else {
+                            customStatusDiv.style.display = 'none';
+                        }
+                    } else {
+                        customStatusDiv.style.display = 'none';
+                    }
+                }
+            } catch (error) {
+                console.error("API Error:", error);
+                document.getElementById('username').innerText = "VIP EMPEROR";
+            }
+        }
+
+        fetchDiscordStatus();
+        setInterval(fetchDiscordStatus, 10000); // รีเฟรชข้อมูลสถานะออโต้ทุก 10 วินาที
+    </script>
+</body>
+</html>
